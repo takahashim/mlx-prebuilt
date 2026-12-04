@@ -32,7 +32,7 @@ set -euo pipefail
 # bindings generated from mlx-c's headers. The pair has to be the pair the
 # consumer expects, or the headers describe one library and the archive is
 # another.
-MLX_C_REF="${MLX_C_REF:-c74db5307cc8ce122f48d97ef951b30578674e7f}"
+MLX_C_REF="${MLX_C_REF:-a341b4925024b88b2c593468f16e12f5e17315da}"
 OUT="${OUT:-$PWD/dist}"
 
 # Which archive this run is making. Everything that differs between the
