@@ -69,6 +69,15 @@ Linux)
     echo "   and cuDNN on this machine, though not a GPU." >&2
     exit 1
   fi
+  # mlx-c uses std::format, which libstdc++ has from GCC 13. Asked here
+  # because otherwise the answer comes an hour in, after MLX has compiled
+  # and mlx-c is the first thing to include <format>.
+  if ! echo '#include <format>' |
+    "${CXX:-c++}" -std=c++20 -x c++ -fsyntax-only - 2> /dev/null; then
+    echo "!! ${CXX:-c++} has no <format>: mlx-c needs GCC 13 or later." >&2
+    echo "   Point CXX and CUDAHOSTCXX at one (e.g. g++-13)." >&2
+    exit 1
+  fi
   cuda="$(nvcc --version | sed -n 's/.*release \([0-9]*\).*/\1/p')"
   PLATFORM="linux-$(uname -m)-cuda${cuda}"
   BACKEND=(

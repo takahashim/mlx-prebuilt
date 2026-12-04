@@ -83,6 +83,25 @@ jobs:
             libblas-dev liblapack-dev liblapacke-dev libopenblas-dev
           echo "/usr/local/cuda-12.9/bin" >> "$GITHUB_PATH"
 
+      - name: Install GCC 13
+        if: runner.os == 'Linux'
+        # mlx-c uses std::format from 0.7.0 on, which libstdc++ has from
+        # GCC 13, and 22.04 ships 11. Taken from the toolchain PPA rather
+        # than by moving to 24.04: the archive is objects compiled against
+        # the builder's glibc headers, and 24.04's would have them call
+        # symbols (`__isoc23_strtol`) that a 22.04 consumer cannot link.
+        # nvcc is told too, since it compiles the host half of every .cu
+        # with a compiler of its own choosing otherwise.
+        run: |
+          sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-13 g++-13
+          {
+            echo "CC=gcc-13"
+            echo "CXX=g++-13"
+            echo "CUDAHOSTCXX=g++-13"
+          } >> "$GITHUB_ENV"
+
       - name: Build
         env:
           MLX_C_REF: ${{ github.event.inputs.mlx_c_ref || 'a341b4925024b88b2c593468f16e12f5e17315da' }}
