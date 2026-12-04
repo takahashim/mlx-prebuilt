@@ -87,8 +87,17 @@ MLX_CUDA_ARCHITECTURES=90a ./build.sh        # one card rather than four
 
 The platform is whatever the machine is. macOS needs Xcode and the Metal
 toolchain (`xcodebuild -downloadComponent MetalToolchain`); Linux needs
-the CUDA toolkit and cuDNN, though **not a GPU** — compiling for a card is
-not the same as having one. Everything else it fetches.
+the CUDA toolkit, cuDNN and GCC 13 or later, though **not a GPU** —
+compiling for a card is not the same as having one. Everything else it
+fetches.
+
+GCC 13 because mlx-c uses `std::format` from 0.7.0 on. Where it is not
+the default compiler, point `CXX` and `CUDAHOSTCXX` at it
+(`CXX=g++-13 CUDAHOSTCXX=g++-13 ./build.sh`). The workflow installs it
+from the toolchain PPA on 22.04 rather than moving to 24.04, so the
+archive still links against 22.04's glibc. A consumer still needs a
+libstdc++ from GCC 13 or later at link time; that is mlx-c's
+requirement, not this build's.
 
 The workflow does the same on `macos-15` and `ubuntu-22.04` and attaches
 both archives to a release when a tag is pushed. It can also be run by
